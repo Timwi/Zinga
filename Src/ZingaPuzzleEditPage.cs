@@ -29,7 +29,10 @@ namespace Zinga
 
             var constraintTypesJson = constraintTypes.ToJsonDict(kvp => kvp.Key.ToString(), kvp => kvp.Value.ToJson()).ToString();
 
+#if DEBUG
             const bool autoCss = false;
+#endif
+
             return HttpResponse.Html(new HTML(
                 new HEAD(
                     new META { httpEquiv = "content-type", content = "text/html; charset=UTF-8" },
