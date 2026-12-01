@@ -257,14 +257,38 @@ namespace Zinga.Suco
         {
             (BinaryOperator.Plus, SucoListType { ElementType: SucoType i }) when i.ImplicitlyConvertibleTo(ElementType) || ElementType.ImplicitlyConvertibleTo(i)
                 => (i.ImplicitlyConvertibleTo(ElementType) ? ElementType : i).List(),
+            (BinaryOperator.Equal, { } otherList) when otherList.Equals(rightType) => SucoType.Boolean,
             _ => base.GetBinaryOperatorType(op, rightType, context),
         };
 
         public override object InterpretBinaryOperator(object left, BinaryOperator op, SucoType rightType, object right) => (op, rightType) switch
         {
             (BinaryOperator.Plus, SucoListType { ElementType: SucoType i }) when i.ImplicitlyConvertibleTo(ElementType) || ElementType.ImplicitlyConvertibleTo(i) => concat((IEnumerable<object>) left, (IEnumerable<object>) right, i),
+            (BinaryOperator.Equal, { } otherList) when otherList.Equals(rightType) => equal(left, right),
             _ => base.InterpretBinaryOperator(left, op, rightType, right),
         };
+
+        private bool? equal(object left, object right) =>
+            left is IEnumerable leftEnum && right is IEnumerable rightEnum ? equal(leftEnum, rightEnum) :
+            left == null || right == null ? null :
+            left.Equals(right);
+
+        private bool? equal(IEnumerable left, IEnumerable right)
+        {
+            var e1 = left.GetEnumerator();
+            var e2 = right.GetEnumerator();
+            while (e1.MoveNext())
+            {
+                if (!e2.MoveNext())
+                    return false;
+                if (e1.Current == null || e2.Current == null)
+                    return null;
+                var ret = equal(e1.Current, e2.Current);
+                if (ret != true)
+                    return ret;
+            }
+            return !e2.MoveNext();
+        }
 
         private IEnumerable<object> concat(IEnumerable<object> left, IEnumerable<object> right, SucoType rightElementType) =>
             rightElementType.ImplicitlyConvertibleTo(ElementType)
