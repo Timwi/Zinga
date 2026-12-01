@@ -2299,6 +2299,8 @@
 	});
 	sidebarDiv.addEventListener('paste', async ev =>
 	{
+		if (ev.target instanceof HTMLTextAreaElement || ev.target instanceof HTMLInputElement)
+			return;
 		try
 		{
 			let j = JSON.parse(ev.clipboardData.getData("text"));
