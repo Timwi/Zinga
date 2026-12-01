@@ -1375,6 +1375,8 @@
 					return `<button type='button' class='mini-btn show' id='${id}-show' title='Show' tabindex='0'></button><button type='button' class='mini-btn set' id='${id}-set' title='Set constraint to the current selection' tabindex='0'></button>`;
 
 				case 'list(list(cell))':
+					if (kind !== 'MatchingRegions')
+						break;
 					return `<button type='button' class='mini-btn show' id='${id}-show' title='Show' tabindex='0'></button><span class='matching-regions-controls' id='${id}-set' data-constraintix='${cIx}'></span>`;
 
 				case 'list(int)':
@@ -1388,14 +1390,18 @@
 				if (!Array.isArray(value))
 					value = [];
 				for (let i = 0; i < value.length; i++)
-					uis.push(`<li><button class='mini-btn add' id='${id}-add-${i}' data-ix='${i}'></button><button class='mini-btn remove' id='${id}-remove-${i}' data-ix='${i}'></button>${variableUi(listRx[1], value[i], `${id}-${i}`, kind, cIx)}</li>`);
+					uis.push(`<li>
+						<button class='mini-btn add' id='${id}-add-${i}' data-ix='${i}'></button>
+						<button class='mini-btn remove' id='${id}-remove-${i}' data-ix='${i}'></button>
+						${variableUi(listRx[1], value[i], `${id}-${i}`, kind, cIx)}
+					</li>`);
 				return `<ol id='${id}'>${uis.join('')}<li class='extra'><button class='mini-btn add' id='${id}-add-${value.length}' data-ix='${value.length}'></button></li></ol>`;
 			}
 
 			return "(not implemented)";
 		}
 
-		function setVariableEvents(type, getter, setter, id)
+		function setVariableEvents(type, getter, setter, id, kind)
 		{
 			switch (type)
 			{
@@ -1421,6 +1427,8 @@
 					return;
 
 				case 'list(list(cell))':
+					if (kind !== 'MatchingRegions')
+						break;
 					setButtonHandler(document.getElementById(`${id}-show`), function()
 					{
 						selectedCells = [];
@@ -1481,7 +1489,7 @@
 					let ix = btn.dataset.ix | 0;
 					setButtonHandler(btn, () => { let arr = getter().slice(0); arr.splice(ix, 0, coerceValue(null, elementType)); setter(arr); });
 				});
-				getter().forEach((_, i) => { setVariableEvents(elementType, () => getter()[i], v => { getter()[i] = v; setter(getter()); }, `${id}-${i}`); });
+				getter().forEach((_, i) => { setVariableEvents(elementType, () => getter()[i], v => { getter()[i] = v; setter(getter()); }, `${id}-${i}`, kind); });
 			}
 		}
 
@@ -1493,7 +1501,10 @@
 			let constraintType = getConstraintType(constraint.type);
 			let variableHtml = '';
 			for (let v of Object.keys(constraintType.variables))
-				variableHtml += `<div class='variable'><div class='name'>${v}</div><div class='value'>${variableUi(constraintType.variables[v], constraint.values[v], `constraint-${cIx}-${v}`, constraintType.kind, cIx)}</div></div>`;
+				variableHtml += `<div class='variable'>
+					<div class='name'>${v}</div>
+					<div class='value'>${variableUi(constraintType.variables[v], constraint.values[v], `constraint-${cIx}-${v}`, constraintType.kind, cIx)}</div>
+				</div>`;
 
 			constraintListHtml += `
 				<div class='constraint${constraint.expanded ? ' expanded' : ''}' id='constraint-${cIx}' data-index='${cIx}'>
@@ -1550,7 +1561,8 @@
 						updateVisuals({ storage: true, svg: true });
 						return true;
 					},
-					`constraint-${cIx}-${v}`);
+					`constraint-${cIx}-${v}`,
+					cType.kind);
 
 			setButtonHandler(constraintDiv, ev =>
 			{
