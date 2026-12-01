@@ -46,8 +46,9 @@ namespace Zinga.Suco
             ("any", SucoBooleanType) => SucoType.Boolean,
             ("none", SucoBooleanType) => SucoType.Boolean,
 
-            // Lists of lists of integers
+            // Lists of lists
             ("unique", SucoListType { ElementType: SucoIntegerType }) => SucoType.Boolean,
+            ("flatten", SucoListType { ElementType: { } elemType }) => SucoType.List(elemType),
 
             // All lists
             ("count", _) => SucoType.Integer,
@@ -81,8 +82,9 @@ namespace Zinga.Suco
             ("none", SucoBooleanType) => none((IEnumerable<bool?>) operand),
             ("count", SucoBooleanType) => count<bool?>(operand),
 
-            // Lists of lists of integers
+            // Lists of lists
             ("unique", SucoListType { ElementType: SucoIntegerType }) => checkUnique(((IEnumerable<object>) operand)?.Select(obj => ((IEnumerable<int?>) obj)?.ToArray()).ToArray()),
+            ("flatten", SucoListType { ElementType: { } elemType }) => ((IEnumerable<object>) operand).SelectMany(elem => (IEnumerable<object>) elem),
 
             // All lists
             ("count", _) => count<object>(operand),
@@ -304,9 +306,9 @@ namespace Zinga.Suco
             (_, SucoStringType) => ((IEnumerable) operand)?.Cast<object>().Select(item => (string) ElementType.InterpretImplicitConversionTo(SucoType.String, item)).JoinString(),
             (_, SucoBooleanType) =>
                 operand is IEnumerable<bool> bs ? bs.All(b => b) :
-                operand is IEnumerable<bool?> nbs ? nbs.Aggregate((bool?) true, (prev, next) => prev == false ? false : (bool?) next == false ? false : prev == null || next == null ? null : true) :
+                operand is IEnumerable<bool?> nbs ? nbs.Aggregate((bool?) true, (prev, next) => prev == false ? false : next == false ? false : prev == null || next == null ? null : true) :
                 ((IEnumerable) operand)?.Cast<object>().Select(item => (bool?) ElementType.InterpretImplicitConversionTo(SucoType.Boolean, item))
-                    .Aggregate((bool?) true, (prev, next) => prev == false ? false : (bool?) next == false ? false : prev == null || next == null ? null : true),
+                    .Aggregate((bool?) true, (prev, next) => prev == false ? false : next == false ? false : prev == null || next == null ? null : true),
             _ => base.InterpretImplicitConversionTo(type, operand)
         };
     }
