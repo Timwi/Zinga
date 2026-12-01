@@ -63,8 +63,10 @@ namespace Zinga.Suco
                         throw new SucoParseException($"The expression is of type “{ret.Type}”, which is not implicitly convertible to the required type, “{expectedResultType}”.", ret.StartIndex, ret.EndIndex);
                     return expectedResultType == null ? ret : ret.ImplicitlyConvertTo(expectedResultType);
                 }
-                catch (SucoParseException pe2) when (pe2.StartIndex <= pe1.StartIndex)
+                catch (SucoParseException pe2)
                 {
+                    throw new SucoParseException($"If list comprehension: {pe2.Message} If boolean: {pe1.Message}", pe2.StartIndex, pe2.EndIndex,
+                        new[] { new SucoParseExceptionHighlight(pe1.StartIndex, pe1.EndIndex) }.Concat(pe1.Highlights).Concat(pe2.Highlights).ToArray());
                 }
                 throw;
             }

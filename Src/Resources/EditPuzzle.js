@@ -992,7 +992,7 @@
 			{
 				let err = constraintErrors[errorConstraints[0]][prm];
 				reportingBox.innerHTML = `<span class='error'></span>
-					${err.start && err.end ? `<a class='show' href='#' data-start='${err.start}' data-end='${err.end}'>show</a>` : ''}
+					${'start' in err && 'end' in err ? `<a class='show' href='#' data-start='${err.start}' data-end='${err.end}'>show</a>` : ''}
 					${'highlights' in err ? err.highlights.map(hl => ` <a class='show' href='#' data-start='${hl.start}' data-end='${hl.end}'>show</a>`).join('') : ''}`;
 				reportingBox.querySelector('span.error').innerText = err.msg;
 				Array.from(reportingBox.querySelectorAll('a.show')).forEach(a =>
@@ -1019,9 +1019,9 @@
 		// Update localStorage
 		if (localStorage && opt && opt.storage)
 		{
-			localStorage.setItem(`zinga-edit`, JSON.stringify(state));
-			localStorage.setItem(`zinga-edit-undo`, JSON.stringify(undoBuffer));
-			localStorage.setItem(`zinga-edit-redo`, JSON.stringify(redoBuffer));
+			localStorage.setItem('zinga-edit', JSON.stringify(state));
+			localStorage.setItem('zinga-edit-undo', JSON.stringify(undoBuffer));
+			localStorage.setItem('zinga-edit-redo', JSON.stringify(redoBuffer));
 		}
 
 		function updateConstraintAndCellSelection()
